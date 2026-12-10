@@ -242,8 +242,11 @@ class CimdResolver {
 		}
 
 		// Only public clients are supported (no shared secret to authenticate).
+		// A client that prefers another method but also lists `none` as supported
+		// (e.g. ChatGPT) can still use the public-client flow.
 		$auth_method = isset( $doc['token_endpoint_auth_method'] ) ? (string) $doc['token_endpoint_auth_method'] : 'none';
-		if ( 'none' !== $auth_method ) {
+		$supported   = isset( $doc['token_endpoint_auth_methods_supported'] ) && is_array( $doc['token_endpoint_auth_methods_supported'] ) ? $doc['token_endpoint_auth_methods_supported'] : [];
+		if ( 'none' !== $auth_method && ! in_array( 'none', $supported, true ) ) {
 			McpLogger::log(
 				'CIMD',
 				'rejected: unsupported token_endpoint_auth_method',

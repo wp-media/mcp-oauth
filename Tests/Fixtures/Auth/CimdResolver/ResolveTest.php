@@ -261,6 +261,38 @@ return [
 			'cache_set'               => false,
 		],
 	],
+	'testShouldResolveWhenNoneIsListedInSupportedAuthMethods' => [
+		'config'   => [
+			'client_id'       => $wpmedia_mcp_oauth_test_url,
+			'is_trusted_host' => true,
+			'cached'          => null,
+			'status'          => 200,
+			'body'            => json_encode( // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- fixture data loads before WP is bootstrapped; wp_json_encode() is unavailable at this point.
+				array_merge(
+					$wpmedia_mcp_oauth_test_happy_doc,
+					[
+						'token_endpoint_auth_method' => 'private_key_jwt',
+						'token_endpoint_auth_methods_supported' => [ 'none', 'private_key_jwt' ],
+					]
+				)
+			),
+			'content_type'    => 'application/json',
+			'cache_control'   => 'max-age=7200',
+			'verify_result'   => [
+				'verified'  => true,
+				'publisher' => 'claude',
+			],
+		],
+		'expected' => [
+			'result'                  => $wpmedia_mcp_oauth_test_happy_record,
+			'is_trusted_host_checked' => true,
+			'cache_checked'           => true,
+			'fetch'                   => true,
+			'verify_called'           => true,
+			'cache_set'               => true,
+			'ttl'                     => 7200,
+		],
+	],
 	'testShouldReturnNullWhenRedirectUrisMissing'      => [
 		'config'   => [
 			'client_id'       => $wpmedia_mcp_oauth_test_url,

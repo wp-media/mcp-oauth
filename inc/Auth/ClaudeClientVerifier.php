@@ -141,7 +141,8 @@ class ClaudeClientVerifier {
 		// responsibility. Checking the redirect_uri shape here would break verification when
 		// the publisher's CIMD document includes additional redirect URIs for other products.
 		$auth_method = (string) ( $doc['token_endpoint_auth_method'] ?? 'none' );
+		$supported   = isset( $doc['token_endpoint_auth_methods_supported'] ) && is_array( $doc['token_endpoint_auth_methods_supported'] ) ? $doc['token_endpoint_auth_methods_supported'] : [];
 
-		return 'none' === $auth_method;
+		return 'none' === $auth_method || in_array( 'none', $supported, true );
 	}
 }
