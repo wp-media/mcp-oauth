@@ -65,6 +65,32 @@ return [
 			'publisher' => '',
 		],
 	],
+	'testShouldVerifyWhenNoneIsListedInSupportedAuthMethods' => [
+		'config'   => [
+			'client_id' => 'https://claude.ai/oauth/claude-code-client-metadata',
+			'doc'       => [
+				'token_endpoint_auth_method'            => 'private_key_jwt',
+				'token_endpoint_auth_methods_supported' => [ 'none', 'private_key_jwt' ],
+			],
+		],
+		'expected' => [
+			'verified'  => true,
+			'publisher' => 'claude',
+		],
+	],
+	'testShouldNotVerifyWhenSupportedAuthMethodsLackNone' => [
+		'config'   => [
+			'client_id' => 'https://claude.ai/oauth/claude-code-client-metadata',
+			'doc'       => [
+				'token_endpoint_auth_method'            => 'private_key_jwt',
+				'token_endpoint_auth_methods_supported' => [ 'private_key_jwt' ],
+			],
+		],
+		'expected' => [
+			'verified'  => false,
+			'publisher' => '',
+		],
+	],
 	'testShouldNotVerifyKnownClientIdWithNonNoneAuthMethod' => [
 		'config'   => [
 			'client_id' => 'https://claude.ai/oauth/claude-code-client-metadata',
